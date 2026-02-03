@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог книг - Библиотечная система</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Шапка */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .header-left h1 {
+            color: #2c3e50;
+            font-size: 2.2em;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header-left p {
+            color: #7f8c8d;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-info {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: right;
+        }
+        
+        .user-info strong {
+            display: block;
+            color: #2c3e50;
+        }
+        
+        .user-info small {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        /* Навигация */
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            padding: 12px 25px;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .nav-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        /* Поиск */
+        .search-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .search-btn {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Сетка книг */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .book-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .book-image {
+            height: 180px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3em;
+            position: relative;
+        }
+        
+        .book-image::after {
+            content: "📖";
+            font-size: 4em;
+            opacity: 0.8;
+        }
+        
+        .book-content {
+            padding: 25px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .book-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+        
+        .book-author {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .book-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .book-description {
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+        
+        .book-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .status-available {
+            background: #e8f5e9;
+            color: #28a745;
+        }
+        
+        .status-unavailable {
+            background: #ffeaea;
+            color: #dc3545;
+        }
+        
+        .book-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        /* Пагинация */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .page-btn {
+            padding: 10px 15px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .page-btn:hover {
+            background: #f8f9fa;
+        }
+        
+        .page-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        /* Фильтры */
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .filter-label {
+            font-weight: 500;
+            color: #555;
+        }
+        
+        select {
+            padding: 8px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        /* Статистика */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+        
+        /* Пустой каталог */
+        .empty-catalog {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .empty-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .user-info {
+                text-align: center;
+            }
+            
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-form {
+                flex-direction: column;
+            }
+            
+            .book-actions {
+                flex-direction: column;
+            }
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .book-card {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        .book-card:nth-child(1) { animation-delay: 0.1s; }
+        .book-card:nth-child(2) { animation-delay: 0.2s; }
+        .book-card:nth-child(3) { animation-delay: 0.3s; }
+        .book-card:nth-child(4) { animation-delay: 0.4s; }
+        .book-card:nth-child(5) { animation-delay: 0.5s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка -->
+        <div class="header">
+            <div class="header-left">
+                <h1>📚 Каталог книг</h1>
+                <p>Найдите свою следующую любимую книгу</p>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <strong>{{ session.username }}</strong>
+                    <small>
+                        {% if session.is_admin %}
+                        Администратор
+                        {% else %}
+                        Читатель
+                        {% endif %}
+                    </small>
+                </div>
+                <a href="{{ url_for('my_books') }}" class="nav-btn">📋 Мои книги</a>
+                {% if session.is_admin %}
+                <a href="{{ url_for('admin_panel') }}" class="nav-btn">⚙️ Админ-панель</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="nav-btn btn-danger">🚪 Выйти</a>
+            </div>
+        </div>
+        
+        <!-- Навигация -->
+        <div class="nav">
+            <a href="{{ url_for('home') }}" class="nav-btn">🏠 Главная</a>
+            <a href="{{ url_for('books_list') }}" class="nav-btn active">📚 Все книги</a>
+            <a href="{{ url_for('my_books') }}" class="nav-btn">❤️ Понравившиеся</a>
+            <a href="{{ url_for('my_books') }}" class="nav-btn">🔄 Мои займы</a>
+        </div>
+        
+        <!-- Статистика -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number">{{ books|length }}</div>
+                <div class="stat-label">Всего книг</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ books|selectattr('available')|list|length }}</div>
+                <div class="stat-label">Доступно сейчас</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ books|rejectattr('available')|list|length }}</div>
+                <div class="stat-label">На руках</div>
+            </div>
+        </div>
+        
+        <!-- Поиск и фильтры -->
+        <div class="search-container">
+            <form class="search-form" action="{{ url_for('books_list') }}" method="GET">
+                <input type="text" 
+                       name="search" 
+                       value="{{ search }}" 
+                       class="search-input" 
+                       placeholder="🔍 Поиск по названию, автору или описанию..."
+                       aria-label="Поиск книг">
+                <button type="submit" class="search-btn">
+                    <span>Найти</span>
+                </button>
+            </form>
+            
+            <div class="filters" style="margin-top: 20px;">
+                <div class="filter-group">
+                    <span class="filter-label">Статус:</span>
+                    <select id="status-filter" onchange="filterBooks()">
+                        <option value="all">Все книги</option>
+                        <option value="available">Только доступные</option>
+                        <option value="unavailable">На руках</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <span class="filter-label">Сортировка:</span>
+                    <select id="sort-filter" onchange="sortBooks()">
+                        <option value="newest">Сначала новые</option>
+                        <option value="oldest">Сначала старые</option>
+                        <option value="title">По названию (А-Я)</option>
+                        <option value="author">По автору (А-Я)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Сетка книг -->
+        {% if books %}
+        <div class="books-grid" id="books-container">
+            {% for book in books %}
+            <div class="book-card" data-id="{{ book.id }}" 
+                 data-title="{{ book.title|lower }}" 
+                 data-author="{{ book.author|lower }}"
+                 data-year="{{ book.year or 0 }}"
+                 data-available="{{ book.available }}">
+                <div class="book-image">
+                    <!-- Иконка книги -->
+                </div>
+                <div class="book-content">
+                    <h3 class="book-title">{{ book.title }}</h3>
+                    
+                    <div class="book-author">
+                        <span>✍️</span>
+                        {{ book.author }}
+                    </div>
+                    
+                    <div class="book-meta">
+                        <span>📅 {{ book.year or "—" }}</span>
+                        <span>❤️ {{ book.likes|length }} лайков</span>
+                        <span>💬 {{ book.reviews|length }} отзывов</span>
+                    </div>
+                    
+                    <p class="book-description">
+                        {{ book.description or "Описание отсутствует" }}
+                    </p>
+                    
+                    <div class="book-status {% if book.available %}status-available{% else %}status-unavailable{% endif %}">
+                        {% if book.available %}
+                        ✓ В наличии
+                        {% else %}
+                        ✗ Нет в наличии
+                        {% endif %}
+                    </div>
+                    
+                    <div class="book-actions">
+                        <a href="{{ url_for('book_detail', book_id=book.id) }}" 
+                           class="action-btn btn-primary">
+                            👁️ Подробнее
+                        </a>
+                        
+                        {% if book.available %}
+                        <button class="action-btn btn-secondary" onclick="likeBook({{ book.id }})" 
+                                id="like-btn-{{ book.id }}">
+                            🤍 Лайк
+                        </button>
+                        {% else %}
+                        <button class="action-btn btn-secondary" onclick="subscribeToBook({{ book.id }})">
+                            🔔 Уведомить
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-catalog">
+            <div class="empty-icon">📚</div>
+            <h2>Книги не найдены</h2>
+            <p>{% if search %}По запросу "{{ search }}" ничего не найдено{% else %}В каталоге пока нет книг{% endif %}</p>
+            {% if search %}
+            <a href="{{ url_for('books_list') }}" class="nav-btn" style="margin-top: 20px;">
+                Показать все книги
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Пагинация -->
+        {% if books and books|length > 12 %}
+        <div class="pagination">
+            <button class="page-btn">«</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <button class="page-btn">»</button>
+        </div>
+        {% endif %}
+        
+        <!-- Информация -->
+        <div style="text-align: center; color: white; margin-top: 40px; opacity: 0.8;">
+            <p>📚 Всего книг в библиотеке: {{ books|length }}</p>
+            <p>✨ Используйте поиск для быстрого доступа к книгам</p>
+        </div>
+    </div>
+
+    <script>
+        // Фильтрация книг
+        function filterBooks() {
+            const filter = document.getElementById('status-filter').value;
+            const books = document.querySelectorAll('.book-card');
+            
+            books.forEach(book => {
+                const isAvailable = book.dataset.available === 'True';
+                
+                if (filter === 'all' || 
+                    (filter === 'available' && isAvailable) || 
+                    (filter === 'unavailable' && !isAvailable)) {
+                    book.style.display = 'block';
+                } else {
+                    book.style.display = 'none';
+                }
+            });
+        }
+        
+        // Сортировка книг
+        function sortBooks() {
+            const sortBy = document.getElementById('sort-filter').value;
+            const container = document.getElementById('books-container');
+            const books = Array.from(container.querySelectorAll('.book-card'));
+            
+            books.sort((a, b) => {
+                switch(sortBy) {
+                    case 'newest':
+                        return b.dataset.year - a.dataset.year;
+                    case 'oldest':
+                        return a.dataset.year - b.dataset.year;
+                    case 'title':
+                        return a.dataset.title.localeCompare(b.dataset.title);
+                    case 'author':
+                        return a.dataset.author.localeCompare(b.dataset.author);
+                    default:
+                        return 0;
+                }
+            });
+            
+            // Перемещаем книги в новом порядке
+            books.forEach(book => container.appendChild(book));
+        }
+        
+        // Лайк книги
+        async function likeBook(bookId) {
+            const response = await fetch(`/like/${bookId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                const btn = document.getElementById(`like-btn-${bookId}`);
+                if (data.liked) {
+                    btn.innerHTML = '❤️ Лайкнут';
+                    btn.style.background = '#dc3545';
+                    btn.style.color = 'white';
+                } else {
+                    btn.innerHTML = '🤍 Лайк';
+                    btn.style.background = '';
+                    btn.style.color = '';
+                }
+                
+                // Обновляем счетчик лайков на карточке
+                const likeCount = btn.closest('.book-card').querySelector('.book-meta span:nth-child(2)');
+                if (likeCount) {
+                    likeCount.textContent = `❤️ ${data.count} лайков`;
+                }
+            }
+        }
+        
+        // Подписка на уведомление
+        function subscribeToBook(bookId) {
+            const bookTitle = document.querySelector(`[data-id="${bookId}"] .book-title`).textContent;
+            if (confirm(`Уведомить о появлении книги "${bookTitle}"?`)) {
+                alert('Вы подписались на уведомление! Мы сообщим, когда книга будет доступна.');
+            }
+        }
+        
+        // Быстрый поиск при вводе
+        let searchTimeout;
+        document.querySelector('.search-input').addEventListener('input', function(e) {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                if (this.value.length >= 3 || this.value.length === 0) {
+                    this.closest('form').submit();
+                }
+            }, 500);
+        });
+        
+        // Выделение найденного текста
+        function highlightSearchText() {
+            const search = "{{ search }}";
+            if (search && search.length >= 2) {
+                const books = document.querySelectorAll('.book-card');
+                const regex = new RegExp(`(${search})`, 'gi');
+                
+                books.forEach(book => {
+                    const title = book.querySelector('.book-title');
+                    const author = book.querySelector('.book-author');
+                    const description = book.querySelector('.book-description');
+                    
+                    [title, author, description].forEach(element => {
+                        if (element) {
+                            element.innerHTML = element.textContent.replace(
+                                regex, 
+                                '<mark style="background: yellow; padding: 2px;">$1</mark>'
+                            );
+                        }
+                    });
+                });
+            }
+        }
+        
+        // При загрузке
+        window.addEventListener('load', () => {
+            highlightSearchText();
+            
+            // Восстановление фильтров из localStorage
+            const savedFilter = localStorage.getItem('bookFilter');
+            const savedSort = localStorage.getItem('bookSort');
+            
+            if (savedFilter) {
+                document.getElementById('status-filter').value = savedFilter;
+                filterBooks();
+            }
+            
+            if (savedSort) {
+                document.getElementById('sort-filter').value = savedSort;
+                sortBooks();
+            }
+            
+            // Сохранение фильтров
+            document.getElementById('status-filter').addEventListener('change', function() {
+                localStorage.setItem('bookFilter', this.value);
+            });
+            
+            document.getElementById('sort-filter').addEventListener('change', function() {
+                localStorage.setItem('bookSort', this.value);
+            });
+        });
+    </script>
+</body>
+</html>

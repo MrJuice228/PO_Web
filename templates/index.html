@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Библиотечная система</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 3em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .tagline {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            min-width: 200px;
+            text-align: center;
+            border-top: 4px solid #667eea;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-box:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.6);
+        }
+        
+        .features {
+            list-style: none;
+        }
+        
+        .features li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+        
+        .features li:before {
+            content: "✓";
+            color: #2ecc71;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .quick-access {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-access a {
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #667eea;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-access a:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            opacity: 0.9;
+        }
+        
+        .demo-credentials {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            color: white;
+            font-size: 0.9em;
+        }
+        
+        .demo-credentials strong {
+            color: #ffeb3b;
+        }
+        
+        .book-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="book-icon">📚</div>
+            <h1>Библиотечная система</h1>
+            <p class="tagline">Цифровая платформа для управления библиотечным фондом</p>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-number" id="bookCount">150+</div>
+                    <div class="stat-label">Книг в каталоге</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="userCount">50+</div>
+                    <div class="stat-label">Активных читателей</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="reviewCount">120+</div>
+                    <div class="stat-label">Отзывов и оценок</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="card">
+                <h2>📖 Для читателей</h2>
+                <ul class="features">
+                    <li>Поиск книг по названию и автору</li>
+                    <li>Просмотр подробной информации о книгах</li>
+                    <li>Чтение и написание отзывов</li>
+                    <li>Лайки для понравившихся книг</li>
+                    <li>Просмотр истории взятых книг</li>
+                    <li>Уведомления о новых поступлениях</li>
+                </ul>
+                <div class="quick-access">
+                    <a href="/books">Посмотреть каталог</a>
+                    <a href="/my_books">Мои книги</a>
+                </div>
+                <button class="btn" onclick="window.location.href='/login'">Войти как читатель</button>
+            </div>
+            
+            <div class="card">
+                <h2>⚙️ Для администраторов</h2>
+                <ul class="features">
+                    <li>Добавление и удаление книг</li>
+                    <li>Управление учетными записями</li>
+                    <li>Отслеживание выданных книг</li>
+                    <li>Редактирование описаний книг</li>
+                    <li>Просмотр статистики библиотеки</li>
+                    <li>Управление возвратами книг</li>
+                </ul>
+                <div class="quick-access">
+                    <a href="/admin">Админ-панель</a>
+                    <a href="/books">Все книги</a>
+                </div>
+                <button class="btn btn-secondary" onclick="window.location.href='/login'">Войти как администратор</button>
+            </div>
+        </div>
+        
+        
+        <footer>
+            <p>© 2024 Библиотечная система. Лабораторная работа по ТСППО</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Анимация счетчиков
+        function animateCounter(elementId, targetValue) {
+            let element = document.getElementById(elementId);
+            let current = 0;
+            let increment = targetValue / 50;
+            let timer = setInterval(() => {
+                current += increment;
+                if (current >= targetValue) {
+                    current = targetValue;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current) + "+";
+            }, 30);
+        }
+        
+        // Запуск анимации при загрузке
+        window.addEventListener('load', () => {
+            animateCounter('bookCount', 150);
+            animateCounter('userCount', 50);
+            animateCounter('reviewCount', 120);
+        });
+        
+        // Автозаполнение демо-данных
+        document.getElementById('username').addEventListener('focus', function() {
+            if (!this.value) {
+                this.value = 'admin';
+                document.getElementById('password').value = 'admin123';
+            }
+        });
+    </script>
+</body>
+</html>

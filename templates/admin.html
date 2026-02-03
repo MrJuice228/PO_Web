@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - Библиотечная система</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+        
+        .header-left h1 {
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+        
+        .header-left p {
+            opacity: 0.9;
+        }
+        
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .user-info {
+            text-align: right;
+        }
+        
+        .user-info strong {
+            display: block;
+            font-size: 1.1em;
+        }
+        
+        .user-info span {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h2 i {
+            font-size: 1.3em;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid #667eea;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-available {
+            color: #28a745;
+            font-weight: 600;
+        }
+        
+        .status-unavailable {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        
+        .action-links {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-link {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        .action-link.delete {
+            background: #ffeaea;
+            color: #dc3545;
+        }
+        
+        .action-link.delete:hover {
+            background: #f8d7da;
+        }
+        
+        .action-link.return {
+            background: #e8f5e9;
+            color: #28a745;
+        }
+        
+        .action-link.return:hover {
+            background: #d4edda;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            white-space: nowrap;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .user-info {
+                text-align: center;
+            }
+            
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-links {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1>📊 Админ-панель</h1>
+                <p>Управление библиотечной системой</p>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <strong>{{ session.username }}</strong>
+                    <span>Администратор</span>
+                </div>
+                <a href="{{ url_for('books_list') }}" class="btn btn-secondary">📚 К каталогу</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger">🚪 Выйти</a>
+            </div>
+        </div>
+        
+        <!-- Статистика -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="total-books">{{ books|length }}</div>
+                <div class="stat-label">Всего книг</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-users">{{ users|length }}</div>
+                <div class="stat-label">Пользователей</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="active-loans">{{ borrowed|length }}</div>
+                <div class="stat-label">Активных займов</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="available-books">{{ books|selectattr('available')|list|length }}</div>
+                <div class="stat-label">Книг в наличии</div>
+            </div>
+        </div>
+        
+        <!-- Вкладки -->
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('books')">📖 Управление книгами</div>
+            <div class="tab" onclick="showTab('users')">👥 Пользователи</div>
+            <div class="tab" onclick="showTab('loans')">🔄 Управление займами</div>
+            <div class="tab" onclick="showTab('add-book')">➕ Добавить книгу</div>
+        </div>
+        
+        <!-- Сообщения -->
+        <div class="alert success" id="success-alert"></div>
+        <div class="alert error" id="error-alert"></div>
+        
+        <!-- Вкладка: Управление книгами -->
+        <div class="tab-content active" id="books-tab">
+            <div class="card">
+                <h2><i>📚</i> Все книги ({{ books|length }})</h2>
+                <input type="text" id="book-search" class="form-control" placeholder="🔍 Поиск по названию или автору..." 
+                       onkeyup="searchBooks()">
+                
+                <table id="books-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Автор</th>
+                            <th>Год</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                        <tr>
+                            <td>{{ book.id }}</td>
+                            <td>
+                                <strong>{{ book.title }}</strong>
+                                {% if book.description %}
+                                <br><small style="color: #666;">{{ book.description[:50] }}...</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ book.author }}</td>
+                            <td>{{ book.year or '—' }}</td>
+                            <td>
+                                {% if book.available %}
+                                <span class="status-available">✓ В наличии</span>
+                                {% else %}
+                                <span class="status-unavailable">✗ Выдана</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-links">
+                                    <a href="{{ url_for('book_detail', book_id=book.id) }}" class="action-link" 
+                                       target="_blank" title="Просмотреть">
+                                        👁️
+                                    </a>
+                                    <a href="{{ url_for('admin_delete_book', book_id=book.id) }}" 
+                                       class="action-link delete" 
+                                       onclick="return confirmDelete('{{ book.title|escapejs }}')" 
+                                       title="Удалить">
+                                        🗑️
+                                    </a>
+                                    {% if not book.available %}
+                                    <a href="{{ url_for('admin_return_book', book_id=book.id) }}" 
+                                       class="action-link return" title="Вернуть книгу">
+                                        ↩️
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Вкладка: Пользователи -->
+        <div class="tab-content" id="users-tab">
+            <div class="card">
+                <h2><i>👥</i> Пользователи системы ({{ users|length }})</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Логин</th>
+                            <th>Роль</th>
+                            <th>Дата регистрации</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>
+                                <strong>{{ user.username }}</strong>
+                                {% if user.id == session.user_id %}
+                                <br><small style="color: #667eea;">(Вы)</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.is_admin %}
+                                <span style="color: #dc3545; font-weight: 600;">Администратор</span>
+                                {% else %}
+                                <span style="color: #28a745;">Пользователь</span>
+                                {% endif %}
+                            </td>
+                            <td>—</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Вкладка: Управление займами -->
+        <div class="tab-content" id="loans-tab">
+            <div class="admin-grid">
+                <!-- Выдача книги -->
+                <div class="card">
+                    <h2><i>📤</i> Выдать книгу</h2>
+                    <form method="POST" action="{{ url_for('admin_borrow_book') }}" onsubmit="return validateBorrowForm()">
+                        <div class="form-group">
+                            <label for="borrow-book">Выберите книгу:</label>
+                            <select id="borrow-book" name="book_id" class="form-control" required>
+                                <option value="">— Выберите книгу —</option>
+                                {% for book in books %}
+                                    {% if book.available %}
+                                    <option value="{{ book.id }}">{{ book.title }} ({{ book.author }})</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="borrow-user">Выберите пользователя:</label>
+                            <select id="borrow-user" name="user_id" class="form-control" required>
+                                <option value="">— Выберите пользователя —</option>
+                                {% for user in users %}
+                                <option value="{{ user.id }}">{{ user.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            📤 Выдать книгу
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Активные займы -->
+                <div class="card">
+                    <h2><i>🔄</i> Активные займы ({{ borrowed|length }})</h2>
+                    {% if borrowed %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Пользователь</th>
+                                <th>Книга</th>
+                                <th>Дата выдачи</th>
+                                <th>Дней назад</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in borrowed %}
+                            <tr>
+                                <td>{{ item.user }}</td>
+                                <td>{{ item.book }}</td>
+                                <td>{{ item.borrow_date[:10] if item.borrow_date else "" }}</td>
+                                <td>
+                                    {% set days = item.days_ago %}
+                                    {% if days == 0 %}
+                                    <span style="color: #28a745;">Сегодня</span>
+                                    {% elif days == 1 %}
+                                    <span style="color: #28a745;">Вчера</span>
+                                    {% elif days <= 7 %}
+                                    <span style="color: #ffc107;">{{ days }} дн.</span>
+                                    {% else %}
+                                    <span style="color: #dc3545;">{{ days }} дн.</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p style="text-align: center; color: #666; padding: 20px;">
+                        Нет активных займов
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Вкладка: Добавить книгу -->
+        <div class="tab-content" id="add-book-tab">
+            <div class="card">
+                <h2><i>➕</i> Добавить новую книгу</h2>
+                <form method="POST" action="{{ url_for('admin_add_book') }}" onsubmit="return validateBookForm()">
+                    <div class="form-group">
+                        <label for="book-title">Название книги:</label>
+                        <input type="text" id="book-title" name="title" class="form-control" 
+                               placeholder="Введите название книги" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="book-author">Автор:</label>
+                        <input type="text" id="book-author" name="author" class="form-control" 
+                               placeholder="Введите автора" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="book-year">Год издания:</label>
+                        <input type="number" id="book-year" name="year" class="form-control" 
+                               placeholder="Например: 2023" min="1000" max="{{ now.year }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="book-description">Описание:</label>
+                        <textarea id="book-description" name="description" class="form-control" 
+                                  rows="4" placeholder="Введите описание книги..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        ✅ Добавить книгу в каталог
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Показ вкладок
+        function showTab(tabName) {
+            // Скрыть все вкладки
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Показать выбранную вкладку
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // Обновить активную кнопку
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        // Поиск книг
+        function searchBooks() {
+            const input = document.getElementById('book-search').value.toLowerCase();
+            const rows = document.querySelectorAll('#books-table tbody tr');
+            
+            rows.forEach(row => {
+                const title = row.cells[1].textContent.toLowerCase();
+                const author = row.cells[2].textContent.toLowerCase();
+                
+                if (title.includes(input) || author.includes(input)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        // Подтверждение удаления
+        function confirmDelete(bookTitle) {
+            return confirm(`Вы уверены, что хотите удалить книгу "${bookTitle}"?\nЭто действие невозможно отменить!`);
+        }
+        
+        // Валидация формы выдачи
+        function validateBorrowForm() {
+            const bookSelect = document.getElementById('borrow-book');
+            const userSelect = document.getElementById('borrow-user');
+            
+            if (!bookSelect.value) {
+                showError('Пожалуйста, выберите книгу');
+                bookSelect.focus();
+                return false;
+            }
+            
+            if (!userSelect.value) {
+                showError('Пожалуйста, выберите пользователя');
+                userSelect.focus();
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // Валидация формы добавления книги
+        function validateBookForm() {
+            const title = document.getElementById('book-title').value.trim();
+            const author = document.getElementById('book-author').value.trim();
+            const year = document.getElementById('book-year').value;
+            
+            if (title.length < 2) {
+                showError('Название книги должно содержать минимум 2 символа');
+                return false;
+            }
+            
+            if (author.length < 2) {
+                showError('Имя автора должно содержать минимум 2 символа');
+                return false;
+            }
+            
+            if (year && (year < 1000 || year > new Date().getFullYear())) {
+                showError('Укажите корректный год издания');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // Показать сообщение об успехе
+        function showSuccess(message) {
+            const alert = document.getElementById('success-alert');
+            alert.textContent = message;
+            alert.classList.add('show');
+            setTimeout(() => alert.classList.remove('show'), 5000);
+        }
+        
+        // Показать сообщение об ошибке
+        function showError(message) {
+            const alert = document.getElementById('error-alert');
+            alert.textContent = message;
+            alert.classList.add('show');
+            setTimeout(() => alert.classList.remove('show'), 5000);
+        }
+        
+        // Проверка URL параметров на наличие сообщений
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const success = urlParams.get('success');
+            const error = urlParams.get('error');
+            
+            if (success) {
+                showSuccess(decodeURIComponent(success));
+            }
+            
+            if (error) {
+                showError(decodeURIComponent(error));
+            }
+        });
+        
+        // Автоматическое обновление времени для займов
+        function updateLoanTimes() {
+            const now = new Date();
+            document.querySelectorAll('[data-borrow-date]').forEach(cell => {
+                const borrowDate = new Date(cell.dataset.borrowDate);
+                const diffDays = Math.floor((now - borrowDate) / (1000 * 60 * 60 * 24));
+                
+                let text, color;
+                if (diffDays === 0) {
+                    text = 'Сегодня';
+                    color = '#28a745';
+                } else if (diffDays === 1) {
+                    text = 'Вчера';
+                    color = '#28a745';
+                } else if (diffDays <= 7) {
+                    text = `${diffDays} дн.`;
+                    color = '#ffc107';
+                } else {
+                    text = `${diffDays} дн.`;
+                    color = '#dc3545';
+                }
+                
+                cell.innerHTML = `<span style="color: ${color};">${text}</span>`;
+            });
+        }
+        
+        // Обновлять время каждую минуту
+        setInterval(updateLoanTimes, 60000);
+        updateLoanTimes();
+    </script>
+</body>
+</html>
